@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 面试练习室</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0e0f11; --surface: #161719; --surface2: #1e2023;
+      --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.14);
+      --text: #f0ede8; --muted: #7a7870; --accent: #c8b89a; --accent2: #e8d5b7;
+      --green: #4caf7d; --red: #e05c5c; --amber: #d4975a;
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+    h1, h2, h3 { font-family: 'DM Serif Display', serif; }
+    .app { max-width: 800px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    .header { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 3rem; border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; }
+    .header h1 { font-size: 1.6rem; color: var(--accent2); letter-spacing: -0.02em; }
+    .header-sub { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+    .steps { display: flex; gap: 0; margin-bottom: 2.5rem; }
+    .step { flex: 1; padding: 0.5rem 0; font-size: 0.75rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; border-top: 2px solid var(--border); transition: all 0.3s; }
+    .step.active { color: var(--accent); border-top-color: var(--accent); }
+    .step.done { color: var(--green); border-top-color: var(--green); }
+    .step-num { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 1px solid currentColor; font-size: 10px; text-align: center; line-height: 18px; margin-right: 6px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+    .label { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+    textarea, input[type=text] { width: 100%; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; padding: 0.75rem 1rem; resize: vertical; outline: none; transition: border-color 0.2s; }
+    textarea:focus, input[type=text]:focus { border-color: var(--accent); }
+    textarea { min-height: 140px; line-height: 1.6; }
+    .type-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+    .type-btn { padding: 0.4rem 0.9rem; border-radius: 20px; border: 1px solid var(--border2); background: transparent; color: var(--muted); font-size: 0.8rem; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.2s; }
+    .type-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .type-btn.selected { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 500; }
+    .btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.5rem; background: var(--accent); color: var(--bg); border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+    .btn:hover { background: var(--accent2); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-ghost { background: transparent; border: 1px solid var(--border2); color: var(--muted); }
+    .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+    .loading { display: flex; align-items: center; gap: 0.75rem; color: var(--muted); font-size: 0.85rem; padding: 1rem 0; }
+    .dots span { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin: 0 2px; animation: bounce 1.2s ease-in-out infinite; }
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+    .q-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .q-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; display: flex; align-items: flex-start; gap: 0.75rem; }
+    .q-num { min-width: 22px; height: 22px; border-radius: 50%; background: var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: var(--muted); margin-top: 1px; flex-shrink: 0; }
+    .q-text { font-size: 0.9rem; line-height: 1.5; }
+    .q-tag { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 3px; }
+    .interview-layout { display: grid; gap: 1.5rem; }
+    .current-q { font-family: 'DM Serif Display', serif; font-size: 1.4rem; line-height: 1.4; color: var(--accent2); margin-bottom: 1rem; }
+    .q-category { font-size: 0.75rem; color: var(--amber); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.5rem; }
+    .answer-area { position: relative; }
+    .char-count { position: absolute; bottom: 10px; right: 12px; font-size: 0.72rem; color: var(--muted); pointer-events: none; }
+    .feedback-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; }
+    .feedback-score { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    .score-num { font-family: 'DM Serif Display', serif; font-size: 2.5rem; line-height: 1; }
+    .score-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .score-bar { height: 3px; background: var(--border); border-radius: 2px; flex: 1; overflow: hidden; }
+    .score-fill { height: 100%; border-radius: 2px; transition: width 0.8s ease; }
+    .feedback-section { margin-bottom: 0.75rem; }
+    .feedback-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.4rem; }
+    .feedback-text { font-size: 0.88rem; line-height: 1.6; }
+    .badge { display: inline-block; font-size: 0.68rem; padding: 2px 7px; border-radius: 4px; margin-right: 4px; margin-bottom: 4px; }
+    .badge-good { background: rgba(76,175,125,0.15); color: var(--green); }
+    .badge-imp { background: rgba(212,151,90,0.15); color: var(--amber); }
+    .nav-row { display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; margin-top: 1.25rem; }
+    .progress-text { font-size: 0.8rem; color: var(--muted); }
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    .stat-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; text-align: center; }
+    .stat-num { font-family: 'DM Serif Display', serif; font-size: 2rem; color: var(--accent); }
+    .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+    .history-item { border-left: 2px solid var(--border); padding: 0.75rem 1rem; margin-bottom: 0.75rem; }
+    .history-item.high { border-color: var(--green); }
+    .history-item.mid { border-color: var(--amber); }
+    .history-item.low { border-color: var(--red); }
+    .api-hint { font-size: 0.78rem; color: var(--muted); margin-top: 0.5rem; }
+    .api-hint a { color: var(--accent); text-decoration: none; }
+    .api-hint a:hover { text-decoration: underline; }
+    .error-bar { background: rgba(224,92,92,0.1); border: 1px solid rgba(224,92,92,0.3); border-radius: 8px; padding: 0.75rem 1rem; font-size: 0.85rem; color: var(--red); margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const INTERVIEW_TYPES = ["行为面试 (BEI)", "技术面试", "产品设计", "案例分析", "综合面试"];
+
+    const SYSTEM_PROMPT = `你是一位经验丰富的面试官。根据用户提供的职位描述，生成5道精准的面试问题，并对用户的回答进行专业评估。
+
+生成问题时，请以JSON格式返回，格式如下：
+{"questions": [{"id":1,"question":"问题内容","category":"问题类型","tip":"回答提示"}]}
+
+评估回答时，请以JSON格式返回：
+{"score": 85, "summary": "总体评价（2句话）", "strengths": ["亮点1","亮点2"], "improvements": ["改进点1","改进点2"], "suggestion": "具体改进建议（2-3句话）", "star_rating": "STAR结构完整度评价"}
+
+只返回JSON，不要有任何其他文字。`;
+
+    function App() {
+      const [phase, setPhase] = useState("setup");
+      const [apiKey, setApiKey] = useState(() => localStorage.getItem("ds_api_key") || "");
+      const [jd, setJd] = useState("");
+      const [interviewType, setInterviewType] = useState("行为面试 (BEI)");
+      const [questions, setQuestions] = useState([]);
+      const [currentQ, setCurrentQ] = useState(0);
+      const [feedbacks, setFeedbacks] = useState({});
+      const [loading, setLoading] = useState(false);
+      const [loadingMsg, setLoadingMsg] = useState("");
+      const [currentAnswer, setCurrentAnswer] = useState("");
+      const [error, setError] = useState("");
+
+      const saveApiKey = (k) => { setApiKey(k); localStorage.setItem("ds_api_key", k); };
+
+      const callAI = async (userMsg) => {
+        if (!apiKey.trim()) throw new Error("请先输入 DeepSeek API Key");
+        let res;
+        try {
+          res = await fetch("https://api.deepseek.com/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey.trim()}` },
+            body: JSON.stringify({
+              model: "deepseek-chat",
+              max_tokens: 1000,
+              messages: [
+                { role: "system", content: SYSTEM_PROMPT },
+                { role: "user", content: userMsg }
+              ],
+            }),
+          });
+        } catch(e) {
+          throw new Error("网络请求失败。如直接双击打开 HTML，请改用本地服务器：python3 -m http.server 8080");
+        }
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || `请求失败 (${res.status})`);
+        const text = data.choices?.[0]?.message?.content;
+        if (!text) throw new Error("返回数据异常：" + JSON.stringify(data).slice(0, 200));
+        return text;
+      };
+
+      const generateQuestions = async () => {
+        setLoading(true); setError("");
+        setLoadingMsg("正在分析职位描述...");
+        try {
+          const raw = await callAI(`职位描述：\n${jd}\n\n面试类型：${interviewType}\n\n请生成5道针对该职位的面试题。`);
+          const parsed = JSON.parse(raw.replace(/```json|```/g, "").trim());
+          setQuestions(parsed.questions);
+          setPhase("questions");
+        } catch(e) { setError(e.message); }
+        setLoading(false);
+      };
+
+      const submitAnswer = async () => {
+        setLoading(true); setError(""); setLoadingMsg("AI 正在评估你的回答...");
+        try {
+          const raw = await callAI(`面试问题：${questions[currentQ].question}\n\n候选人回答：${currentAnswer}\n\n请评估这个回答。`);
+          const parsed = JSON.parse(raw.replace(/```json|```/g, "").trim());
+          setFeedbacks(prev => ({ ...prev, [currentQ]: parsed }));
+        } catch(e) { setError(e.message); }
+        setLoading(false);
+      };
+
+      const nextQuestion = () => {
+        if (currentQ < questions.length - 1) { setCurrentQ(currentQ + 1); setCurrentAnswer(""); }
+        else setPhase("summary");
+      };
+
+      const avgScore = () => {
+        const v = Object.values(feedbacks).map(f => f.score);
+        return v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length) : 0;
+      };
+      const sc = (s) => s >= 80 ? "var(--green)" : s >= 60 ? "var(--amber)" : "var(--red)";
+      const pi = ["setup","questions","interview","summary"].indexOf(phase);
+
+      return (
+        <div className="app">
+          {/* Header */}
+          <div className="header">
+            <h1>面试练习室</h1>
+            <span className="header-sub">AI Interview Coach · DeepSeek</span>
+          </div>
+
+          {/* Steps */}
+          <div className="steps">
+            {["输入职位","题目预览","模拟面试","结果分析"].map((s,i) => (
+              <div key={i} className={`step ${pi===i?"active":pi>i?"done":""}`}>
+                <span className="step-num">{pi>i?"✓":i+1}</span>{s}
+              </div>
+            ))}
+          </div>
+
+          {error && <div className="error-bar">⚠ {error}</div>}
+
+          {/* Setup */}
+          {phase === "setup" && (
+            <div>
+              <div className="card">
+                <div className="label">DeepSeek API Key</div>
+                <input type="text" placeholder="sk-..." value={apiKey} onChange={e=>saveApiKey(e.target.value)} style={{fontFamily:"monospace",fontSize:"0.85rem"}} />
+                <div className="api-hint">Key 保存在本地，不会上传。获取：<a href="https://platform.deepseek.com/api_keys" target="_blank">platform.deepseek.com</a></div>
+              </div>
+              <div className="card">
+                <div className="label">粘贴职位描述 (JD)</div>
+                <textarea placeholder="将职位描述粘贴到这里，包括岗位职责、任职要求等..." value={jd} onChange={e=>setJd(e.target.value)} />
+                <div style={{marginTop:"1.25rem"}}>
+                  <div className="label">面试类型</div>
+                  <div className="type-row">
+                    {INTERVIEW_TYPES.map(t => (
+                      <button key={t} className={`type-btn ${interviewType===t?"selected":""}`} onClick={()=>setInterviewType(t)}>{t}</button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div style={{display:"flex",justifyContent:"flex-end",marginTop:"1rem"}}>
+                <button className="btn" onClick={generateQuestions} disabled={!jd.trim()||!apiKey.trim()||loading}>
+                  {loading ? <><span className="dots"><span/><span/><span/></span> 生成中</> : "生成面试题 →"}
+                </button>
+              </div>
+              {loading && <div className="loading">{loadingMsg}</div>}
+            </div>
+          )}
+
+          {/* Questions */}
+          {phase === "questions" && (
+            <div>
+              <div className="card" style={{marginBottom:"1.5rem"}}>
+                <div style={{fontSize:"0.8rem",color:"var(--muted)",marginBottom:"0.25rem"}}>{interviewType} · {questions.length} 道题</div>
+                <div style={{fontFamily:"'DM Serif Display',serif",fontSize:"1.1rem",color:"var(--accent2)"}}>AI 已为你准备好面试题目</div>
+              </div>
+              <div className="q-list">
+                {questions.map((q,i) => (
+                  <div key={i} className="q-item">
+                    <div className="q-num">{i+1}</div>
+                    <div><div className="q-text">{q.question}</div><div className="q-tag">{q.category}</div></div>
+                  </div>
+                ))}
+              </div>
+              <div style={{display:"flex",gap:"0.75rem",marginTop:"1.5rem",justifyContent:"flex-end"}}>
+                <button className="btn btn-ghost" onClick={()=>setPhase("setup")}>← 重新生成</button>
+                <button className="btn" onClick={()=>{setCurrentQ(0);setCurrentAnswer("");setPhase("interview");}}>开始面试 →</button>
+              </div>
+            </div>
+          )}
+
+          {/* Interview */}
+          {phase === "interview" && (
+            <div className="interview-layout">
+              <div className="card">
+                <div className="q-category">{questions[currentQ]?.category}</div>
+                <div className="current-q">{questions[currentQ]?.question}</div>
+                {questions[currentQ]?.tip && (
+                  <div style={{fontSize:"0.8rem",color:"var(--muted)",borderTop:"1px solid var(--border)",paddingTop:"0.75rem",marginTop:"0.75rem"}}>
+                    💡 提示：{questions[currentQ].tip}
+                  </div>
+                )}
+              </div>
+
+              {!feedbacks[currentQ] && (
+                <div className="card">
+                  <div className="label">你的回答</div>
+                  <div className="answer-area">
+                    <textarea placeholder="使用 STAR 法则（情境 → 任务 → 行动 → 结果）来组织你的回答..." value={currentAnswer} onChange={e=>setCurrentAnswer(e.target.value)} style={{minHeight:"160px"}} />
+                    <div className="char-count">{currentAnswer.length} 字</div>
+                  </div>
+                  <div style={{display:"flex",justifyContent:"flex-end",marginTop:"1rem"}}>
+                    <button className="btn" onClick={submitAnswer} disabled={!currentAnswer.trim()||loading}>
+                      {loading ? <><span className="dots"><span/><span/><span/></span> 评估中</> : "提交回答 →"}
+                    </button>
+                  </div>
+                  {loading && <div className="loading">{loadingMsg}</div>}
+                </div>
+              )}
+
+              {feedbacks[currentQ] && (() => {
+                const fb = feedbacks[currentQ];
+                return (
+                  <div className="card">
+                    <div className="label" style={{marginBottom:"1rem"}}>AI 面试官点评</div>
+                    <div className="feedback-box">
+                      <div className="feedback-score">
+                        <div>
+                          <div className="score-num" style={{color:sc(fb.score)}}>{fb.score}</div>
+                          <div className="score-label">综合评分</div>
+                        </div>
+                        <div style={{flex:1}}>
+                          <div className="score-bar"><div className="score-fill" style={{width:`${fb.score}%`,background:sc(fb.score)}} /></div>
+                        </div>
+                      </div>
+                      <div className="feedback-section">
+                        <div className="feedback-title">总体评价</div>
+                        <div className="feedback-text">{fb.summary}</div>
+                      </div>
+                      {fb.strengths?.length > 0 && (
+                        <div className="feedback-section">
+                          <div className="feedback-title">亮点</div>
+                          {fb.strengths.map((s,i) => <span key={i} className="badge badge-good">✓ {s}</span>)}
+                        </div>
+                      )}
+                      {fb.improvements?.length > 0 && (
+                        <div className="feedback-section">
+                          <div className="feedback-title">可以更好</div>
+                          {fb.improvements.map((s,i) => <span key={i} className="badge badge-imp">↑ {s}</span>)}
+                        </div>
+                      )}
+                      {fb.suggestion && (
+                        <div className="feedback-section">
+                          <div className="feedback-title">改进建议</div>
+                          <div className="feedback-text" style={{color:"var(--muted)"}}>{fb.suggestion}</div>
+                        </div>
+                      )}
+                      {fb.star_rating && (
+                        <div className="feedback-section">
+                          <div className="feedback-title">STAR 结构</div>
+                          <div className="feedback-text" style={{color:"var(--muted)"}}>{fb.star_rating}</div>
+                        </div>
+                      )}
+                    </div>
+                    <div className="nav-row">
+                      <span className="progress-text">{currentQ+1} / {questions.length} 题</span>
+                      <button className="btn" onClick={nextQuestion}>{currentQ < questions.length-1 ? "下一题 →" : "查看总结 →"}</button>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              <div style={{display:"flex",gap:"6px"}}>
+                {questions.map((_,i) => (
+                  <div key={i} style={{width:28,height:4,borderRadius:2,background:i===currentQ?"var(--accent)":feedbacks[i]?"var(--green)":"var(--border)",transition:"background 0.3s"}} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Summary */}
+          {phase === "summary" && (
+            <div>
+              <div className="card" style={{marginBottom:"1.5rem",textAlign:"center",padding:"2rem"}}>
+                <div style={{fontFamily:"'DM Serif Display',serif",fontSize:"0.9rem",color:"var(--muted)",marginBottom:"0.5rem"}}>面试完成</div>
+                <div style={{fontFamily:"'DM Serif Display',serif",fontSize:"3.5rem",color:sc(avgScore()),lineHeight:1}}>{avgScore()}</div>
+                <div style={{fontSize:"0.8rem",color:"var(--muted)",marginTop:"0.5rem"}}>综合平均分</div>
+              </div>
+              <div className="summary-grid">
+                <div className="stat-card"><div className="stat-num">{questions.length}</div><div className="stat-label">完成题目</div></div>
+                <div className="stat-card"><div className="stat-num" style={{color:"var(--green)"}}>{Object.values(feedbacks).filter(f=>f.score>=80).length}</div><div className="stat-label">优秀回答</div></div>
+                <div className="stat-card"><div className="stat-num" style={{color:"var(--amber)"}}>{Object.values(feedbacks).filter(f=>f.score<70).length}</div><div className="stat-label">待改进</div></div>
+              </div>
+              <div style={{marginBottom:"1rem"}}>
+                <div className="label" style={{marginBottom:"0.75rem"}}>逐题回顾</div>
+                {questions.map((q,i) => {
+                  const fb = feedbacks[i];
+                  const lv = !fb?"":fb.score>=80?"high":fb.score>=60?"mid":"low";
+                  return (
+                    <div key={i} className={`history-item ${lv}`}>
+                      <div style={{display:"flex",justifyContent:"space-between",marginBottom:"4px"}}>
+                        <div style={{fontSize:"0.85rem",fontWeight:500}}>Q{i+1}. {q.question.length>55?q.question.slice(0,55)+"...":q.question}</div>
+                        {fb && <div style={{fontSize:"0.9rem",fontWeight:500,color:sc(fb.score),flexShrink:0,marginLeft:8}}>{fb.score}分</div>}
+                      </div>
+                      {fb && <div style={{fontSize:"0.8rem",color:"var(--muted)"}}>{fb.summary}</div>}
+                    </div>
+                  );
+                })}
+              </div>
+              <div style={{display:"flex",gap:"0.75rem",justifyContent:"flex-end"}}>
+                <button className="btn btn-ghost" onClick={()=>{setPhase("setup");setQuestions([]);setFeedbacks({});setJd("");setError("");}}>重新开始</button>
+                <button className="btn" onClick={()=>{setCurrentQ(0);setCurrentAnswer("");setFeedbacks({});setPhase("interview");}}>重练一遍 →</button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
